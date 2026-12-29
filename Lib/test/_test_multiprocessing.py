@@ -6967,6 +6967,23 @@ class TestStartMethod(unittest.TestCase):
                  "test semantics don't make sense on Windows")
 class TestResourceTracker(unittest.TestCase):
 
+    def test_register_after_tracker_death(self):
+        # A registration that hits a dead tracker must be sent to the
+        # replacement tracker instead of being dropped.
+        from multiprocessing.resource_tracker import ResourceTracker
+        tracker = ResourceTracker()
+        self.addCleanup(tracker._stop)
+        tracker.ensure_running()
+        os.kill(tracker._pid, signal.SIGKILL)
+        os.waitpid(tracker._pid, 0)
+        name = f'test-resource-{os.getpid()}'
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')  # process died unexpectedly
+            tracker.register(name, 'dummy')
+            tracker.unregister(name, 'dummy')
+        tracker._stop()
+        self.assertEqual(tracker._exitcode, 0)
+
     def test_resource_tracker(self):
         #
         # Check that killing process does not leak named semaphores

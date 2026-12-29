@@ -305,8 +305,8 @@ class ResourceTracker(object):
                 except OSError:
                     self._teardown_dead_process()
                     self._launch()
-
-                msg = None  # message was sent in probe
+                else:
+                    msg = None  # message was sent in probe
             else:
                 self._launch()
 

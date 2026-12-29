@@ -1,0 +1,2 @@
+Fix :mod:`multiprocessing` dropping a resource registration when the
+resource tracker process dies and is relaunched.
